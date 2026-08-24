@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
+import { client, urlFor } from "./sanityClient";
 import "./App.css";
 
 /* =========================================
@@ -12,69 +13,23 @@ const NAV_LINKS = [
   { label: "Contact", href: "#contact" },
 ];
 
-const WORKS = [
-  {
-    image: "/images/dress-1.avif",
-    title: "Handcrafted Zari Silk Blouse",
-    category: "Bespoke Couture",
-  },
-  {
-    image: "/images/dress-2.avif",
-    title: "Embroidered Velvet Lehenga",
-    category: "Bridal Collection",
-  },
-  {
-    image: "/images/dress-3.avif",
-    title: "Floral Cutwork Neckline",
-    category: "Custom Stitching",
-  },
-  {
-    image: "/images/dress-4.avif",
-    title: "Royal Pastel Anarkali",
-    category: "Occasion Wear",
-  },
-  {
-    image: "/images/dress-5.avif",
-    title: "Minimalist Linen Silhouette",
-    category: "Contemporary",
-  },
-  {
-    image: "/images/dress-6.avif",
-    title: "Traditional Mirror-Work Choli",
-    category: "Festive Series",
-  },
-  {
-    image: "/images/dress-7.avif",
-    title: "Pearl & Moti Border Blouse",
-    category: "Detail Collection",
-  },
-  {
-    image: "/images/dress-8.avif",
-    title: "Deep Back Dori Design",
-    category: "Bespoke Cut",
-  },
-  {
-    image: "/images/dress-9.avif",
-    title: "Gold Threadwork Gown",
-    category: "Reception Wear",
-  },
-];
+const CATEGORIES = ["All", "Navratri Special", "Designer Blouses", "Custom Dresses"];
 
 const SERVICES = [
   {
     step: "01",
-    title: "Custom Designs",
-    desc: "Unique outfits tailored to your specific measurements, personal style, and occasion needs.",
+    title: "Navratri Special Chaniya Choli",
+    desc: "Vibrant traditional Gamthi, mirror-work, and bespoke flared Chaniya Cholis crafted for festive celebrations.",
   },
   {
     step: "02",
-    title: "Bridal Wear",
-    desc: "Intricate, handcrafted couture designed for your most memorable milestone moments.",
+    title: "Handwork & Designer Blouses",
+    desc: "Intricate handcrafted Zardosi, pearl, Moti, and bespoke cut-back patterns tailored to complement your sarees and lehengas.",
   },
   {
     step: "03",
-    title: "Personal Styling",
-    desc: "Dedicated consultations to help curate silhouettes, fabrics, and palettes that suit you.",
+    title: "Custom Tailored Dresses",
+    desc: "Contemporary silhouettes, Anarkalis, and Indo-Western gowns designed with customized fittings and fine fabrics.",
   },
 ];
 
@@ -123,22 +78,13 @@ function Navbar({ scrolled, menuOpen, setMenuOpen, closeMenu }) {
   );
 }
 
-function ImageViewer({ selectedIndex, onClose, onPrev, onNext }) {
-  if (selectedIndex === null) return null;
-  const currentItem = WORKS[selectedIndex];
+function ImageViewer({ works, selectedIndex, onClose, onPrev, onNext }) {
+  if (selectedIndex === null || !works[selectedIndex]) return null;
+  const currentItem = works[selectedIndex];
 
   return (
-    <div
-      className="image-viewer"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-    >
-      <button
-        className="viewer-close"
-        onClick={onClose}
-        aria-label="Close viewer"
-      >
+    <div className="image-viewer" onClick={onClose} role="dialog" aria-modal="true">
+      <button className="viewer-close" onClick={onClose} aria-label="Close viewer">
         &times;
       </button>
 
@@ -182,6 +128,9 @@ function ImageViewer({ selectedIndex, onClose, onPrev, onNext }) {
    MAIN APP COMPONENT
 ========================================= */
 export default function App() {
+  const [works, setWorks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedWorkIndex, setSelectedWorkIndex] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -189,28 +138,57 @@ export default function App() {
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const closeViewer = useCallback(() => setSelectedWorkIndex(null), []);
 
-  const handlePrev = useCallback(() => {
-    setSelectedWorkIndex((curr) => (curr === 0 ? WORKS.length - 1 : curr - 1));
+  // Fetch designs from Sanity
+  useEffect(() => {
+    const query = `*[_type == "work"] | order(order asc, _createdAt desc) {
+      _id,
+      title,
+      category,
+      image
+    }`;
+
+    client
+      .fetch(query)
+      .then((data) => {
+        const formatted = data.map((item) => ({
+          title: item.title,
+          category: item.category || "Navratri Special",
+          image: urlFor(item.image).auto("format").width(1200).quality(85).url(),
+        }));
+        setWorks(formatted);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error("Sanity error:", err);
+        setLoading(false);
+      });
   }, []);
+
+  // Filtered designs based on active category
+  const filteredWorks = useMemo(() => {
+    if (selectedCategory === "All") return works;
+    return works.filter((item) => item.category === selectedCategory);
+  }, [works, selectedCategory]);
+
+  const handlePrev = useCallback(() => {
+    setSelectedWorkIndex((curr) => (curr === 0 ? filteredWorks.length - 1 : curr - 1));
+  }, [filteredWorks.length]);
 
   const handleNext = useCallback(() => {
-    setSelectedWorkIndex((curr) => (curr === WORKS.length - 1 ? 0 : curr + 1));
-  }, []);
+    setSelectedWorkIndex((curr) => (curr === filteredWorks.length - 1 ? 0 : curr + 1));
+  }, [filteredWorks.length]);
 
-  // Navbar scroll monitor
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Body scroll lock
   useEffect(() => {
     document.body.style.overflow =
       menuOpen || selectedWorkIndex !== null ? "hidden" : "unset";
   }, [menuOpen, selectedWorkIndex]);
 
-  // Keyboard navigation for image viewer
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (selectedWorkIndex === null) return;
@@ -243,12 +221,11 @@ export default function App() {
               <span> reflects you.</span>
             </h1>
             <p className="hero-description">
-              Elegant designs, thoughtful details and creations made especially
-              for you.
+              Handcrafted Navratri Chaniya Cholis, bespoke handwork blouses, and custom-tailored designer creations.
             </p>
             <div className="hero-actions">
               <a href="#work" className="hero-button">
-                Explore My Work
+                Explore Collection
               </a>
               <a
                 href="https://wa.me/918401955596"
@@ -261,17 +238,14 @@ export default function App() {
             </div>
           </div>
           <div className="hero-caption">
-            <span>DESIGN • CREATIVITY • ELEGANCE</span>
+            <span>NAVRATRI • BLOUSE COUTURE • DRESSES</span>
           </div>
         </section>
 
         {/* ABOUT SECTION */}
         <section className="about" id="about">
           <div className="about-image">
-            <img
-              src="/images/profile-picture.avif"
-              alt="Reena Zala Fashion Designer"
-            />
+            <img src="/images/profile-picture.avif" alt="Reena Zala Fashion Designer" />
           </div>
           <div className="about-content">
             <p className="section-label">ABOUT THE DESIGNER</p>
@@ -280,17 +254,14 @@ export default function App() {
               <span> Reena Zala.</span>
             </h2>
             <p className="about-intro">
-              Fashion is more than clothing. It is a way of expressing who you
-              are.
+              Fashion is more than clothing. It is a way of expressing who you are.
             </p>
             <p className="about-text">
-              Reena Zala is a fashion designer dedicated to creating elegant and
-              unique designs that bring together creativity, traditional beauty
-              and modern style.
+              Reena Zala is a fashion designer dedicated to creating elegant and unique
+              designs that bring together rich traditional craftsmanship, festive art, and modern silhouettes.
             </p>
             <p className="about-text">
-              From special occasions to custom creations, every design is
-              thoughtfully created with attention to detail and individuality.
+              Specializing in vibrant Navratri ensembles, intricate bridal and party blouses, and custom dresses with personalized fittings.
             </p>
             <a href="#contact" className="about-button">
               Get In Touch
@@ -298,7 +269,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* WORK SECTION */}
+        {/* WORK / EDITORIAL GALLERY WITH CATEGORY FILTERS */}
         <section className="work" id="work">
           <div className="section-heading">
             <p className="section-label">MY WORK</p>
@@ -307,29 +278,54 @@ export default function App() {
               <span> creativity.</span>
             </h2>
             <p>
-              A selection of designs created with passion, creativity and
-              attention to detail.
+              Explore our handcrafted Navratri sets, intricate handwork blouses, and custom dresses.
             </p>
           </div>
 
-          <div className="work-grid">
-            {WORKS.map((work, index) => (
-              <div
-                key={work.title}
-                className={`work-card work-card-${index + 1}`}
-                onClick={() => setSelectedWorkIndex(index)}
+          {/* CATEGORY FILTER TABS */}
+          <div className="filter-tabs">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                className={`filter-btn ${selectedCategory === cat ? "active" : ""}`}
+                onClick={() => {
+                  setSelectedCategory(cat);
+                  setSelectedWorkIndex(null);
+                }}
               >
-                <img src={work.image} alt={work.title} loading="lazy" />
-                <div className="work-overlay">
-                  <div>
-                    <p>{work.category}</p>
-                    <h3>{work.title}</h3>
-                  </div>
-                  <span>View +</span>
-                </div>
-              </div>
+                {cat}
+              </button>
             ))}
           </div>
+
+          {loading ? (
+            <p style={{ textAlign: "center", color: "var(--text-muted)", padding: "40px 0" }}>
+              Loading collection...
+            </p>
+          ) : filteredWorks.length === 0 ? (
+            <p style={{ textAlign: "center", color: "var(--text-muted)", padding: "40px 0" }}>
+              No designs uploaded in this category yet.
+            </p>
+          ) : (
+            <div className="work-grid">
+              {filteredWorks.map((work, index) => (
+                <div
+                  key={work.title + index}
+                  className={`work-card work-card-${(index % 9) + 1}`}
+                  onClick={() => setSelectedWorkIndex(index)}
+                >
+                  <img src={work.image} alt={work.title} loading="lazy" />
+                  <div className="work-overlay">
+                    <div>
+                      <p>{work.category}</p>
+                      <h3>{work.title}</h3>
+                    </div>
+                    <span>View +</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* SERVICES SECTION */}
@@ -361,8 +357,7 @@ export default function App() {
               <span> Let's make it beautiful.</span>
             </h2>
             <p className="contact-description">
-              Looking for a unique outfit or a custom fashion design? Get in
-              touch with Reena Zala to discuss your ideas.
+              Looking for a custom Navratri outfit, a bespoke blouse design, or custom stitching? Contact Reena Zala directly.
             </p>
             <div className="contact-buttons">
               <a href="tel:+918200520990" className="contact-button primary">
@@ -386,11 +381,7 @@ export default function App() {
             </div>
             <div className="contact-item">
               <span>WHATSAPP</span>
-              <a
-                href="https://wa.me/918401955596"
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href="https://wa.me/918401955596" target="_blank" rel="noreferrer">
                 +91 8401955596
               </a>
             </div>
@@ -441,16 +432,14 @@ export default function App() {
         </div>
 
         <div className="footer-bottom">
-          <p>
-            © {new Date().getFullYear()} Reena Zala Creation. All rights
-            reserved.
-          </p>
+          <p>© {new Date().getFullYear()} Reena Zala Creation. All rights reserved.</p>
           <p>Designed with ❤️</p>
         </div>
       </footer>
 
       {/* LIGHTBOX / IMAGE VIEWER MODAL */}
       <ImageViewer
+        works={filteredWorks}
         selectedIndex={selectedWorkIndex}
         onClose={closeViewer}
         onPrev={handlePrev}

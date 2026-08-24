@@ -3,16 +3,15 @@
 ========================================= */
 :root {
   --font-serif: Georgia, serif;
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  
   --color-primary: #7b2428;
   --color-primary-dark: #5d191d;
   --color-accent: #8f292d;
   --color-accent-soft: #d7a5a5;
   --color-accent-peach: #e5b8a8;
   --color-gold: rgba(212, 175, 55, 0.75);
-
+  
   --bg-cream: #f8f1e6;
   --bg-sand: #eae2d6;
   --bg-warm-white: #fffaf3;
@@ -29,7 +28,7 @@
 
 /* =========================================
    GLOBAL RESET & DEFAULTS
-========================================= */
+========================= */
 * {
   margin: 0;
   padding: 0;
@@ -81,10 +80,7 @@ section {
   justify-content: space-between;
   align-items: center;
   z-index: 50;
-  transition:
-    background 0.4s ease,
-    box-shadow 0.4s ease,
-    padding 0.4s ease;
+  transition: background 0.4s ease, box-shadow 0.4s ease, padding 0.4s ease;
 }
 
 .navbar-scrolled {
@@ -144,9 +140,7 @@ section {
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--bg-dark);
-  transition:
-    color 0.3s ease,
-    opacity 0.3s ease;
+  transition: color 0.3s ease, opacity 0.3s ease;
 }
 
 .desktop-nav a:hover {
@@ -173,9 +167,7 @@ section {
   width: 24px;
   height: 1.5px;
   background: var(--bg-dark);
-  transition:
-    transform 0.3s ease,
-    background-color 0.3s ease;
+  transition: transform 0.3s ease, background-color 0.3s ease;
 }
 
 .menu-button.active span:first-child {
@@ -404,7 +396,7 @@ section {
 
 .section-heading {
   max-width: 650px;
-  margin-bottom: 70px;
+  margin-bottom: 40px;
 }
 
 .section-heading h2 {
@@ -426,6 +418,40 @@ section {
   font-size: 14px;
   line-height: 1.8;
   color: var(--text-muted);
+}
+
+/* Filter Tabs */
+.filter-tabs {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 50px;
+}
+
+.filter-btn {
+  background: transparent;
+  border: 1px solid rgba(123, 36, 40, 0.3);
+  color: var(--text-dark);
+  padding: 10px 22px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 30px;
+  transition: var(--transition-fast);
+  font-family: var(--font-sans);
+}
+
+.filter-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.filter-btn.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
 }
 
 .work-grid {
@@ -469,9 +495,7 @@ section {
   border: 1px solid var(--color-gold);
   opacity: 0;
   transform: scale(1.05);
-  transition:
-    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.4s ease;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
   z-index: 2;
   pointer-events: none;
 }
@@ -481,16 +505,13 @@ section {
   transform: scale(1);
 }
 
-/* Focus on upper-chest & neckline cuts */
 .work-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 20%;
   display: block;
-  transition:
-    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.4s ease;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s ease;
 }
 
 .work-card:hover img {
@@ -763,12 +784,8 @@ section {
   justify-content: center;
 }
 
-.viewer-prev {
-  left: 30px;
-}
-.viewer-next {
-  right: 30px;
-}
+.viewer-prev { left: 30px; }
+.viewer-next { right: 30px; }
 
 .viewer-prev:hover,
 .viewer-next:hover {
@@ -880,12 +897,8 @@ section {
    KEYFRAME ANIMATIONS
 ========================================= */
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes heroReveal {
@@ -933,7 +946,6 @@ section {
 }
 
 @media (max-width: 768px) {
-  /* Navigation */
   .desktop-nav {
     display: none;
   }
@@ -972,7 +984,6 @@ section {
     padding-bottom: 12px;
   }
 
-  /* Section Spacing */
   .about,
   .work,
   .services,
@@ -981,7 +992,6 @@ section {
     padding-bottom: 90px;
   }
 
-  /* Hero */
   .hero {
     min-height: 100vh;
     padding: 120px 8% 80px;
@@ -1018,7 +1028,6 @@ section {
     gap: 10px;
   }
 
-  /* About */
   .about {
     min-height: auto;
     padding: 100px 8%;
@@ -1050,17 +1059,29 @@ section {
     font-size: 20px;
   }
 
-  /* Work Grid on Mobile */
+  /* Work Section on Mobile */
   .work {
     padding: 90px 6%;
   }
 
   .section-heading {
-    margin-bottom: 45px;
+    margin-bottom: 30px;
   }
 
   .section-heading h2 {
     font-size: 48px;
+  }
+
+  .filter-tabs {
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 35px;
+  }
+
+  .filter-btn {
+    padding: 8px 16px;
+    font-size: 10px;
+    letter-spacing: 1px;
   }
 
   .work-grid {
@@ -1093,7 +1114,6 @@ section {
     );
   }
 
-  /* Contact */
   .contact {
     min-height: auto;
     padding: 90px 8%;
@@ -1124,7 +1144,6 @@ section {
     padding-top: 40px;
   }
 
-  /* Viewer */
   .image-viewer {
     padding: 20px;
   }
@@ -1141,24 +1160,12 @@ section {
     font-size: 26px;
   }
 
-  .viewer-prev {
-    left: 10px;
-  }
-  .viewer-next {
-    right: 10px;
-  }
-  .viewer-close {
-    top: 15px;
-    right: 15px;
-  }
-  .viewer-info {
-    bottom: 20px;
-  }
-  .viewer-info h3 {
-    font-size: 19px;
-  }
+  .viewer-prev { left: 10px; }
+  .viewer-next { right: 10px; }
+  .viewer-close { top: 15px; right: 15px; }
+  .viewer-info { bottom: 20px; }
+  .viewer-info h3 { font-size: 19px; }
 
-  /* Footer */
   .footer {
     padding: 50px 8% 25px;
     text-align: center;
